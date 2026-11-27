@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>逍遥数码二手iPhone报价系统</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mu:#6e6e73;--ac:#0071e3;--acb:#e8f1fd;--bd:#e2e2e7;--rd:#d70015;--gn:#188038;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mu:#98989d;--ac:#2997ff;--acb:#0a2540;--bd:#38383a;--rd:#ff6961;--gn:#5dd27a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mu:#98989d;--ac:#2997ff;--acb:#0a2540;--bd:#38383a;--rd:#ff6961;--gn:#5dd27a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.w{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 2px}.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--bd)}
+.card h2{font-size:15px;margin:0 0 10px}
+.sl{font-size:12px;color:var(--mu);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acb);border-color:var(--ac);color:var(--ac);font-weight:600}
+.chip small{color:var(--mu);margin-left:4px;font-weight:400}.chip.on small{color:var(--ac)}
+.chip.bad.on{background:#fdecee;border-color:var(--rd);color:var(--rd)}
+@media (prefers-color-scheme:dark){.chip.bad.on{background:#3a1216}}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bi{max-width:720px;margin:0 auto}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.price{font-size:30px;font-weight:700;color:var(--gn)}
+.price.x{color:var(--rd);font-size:22px}
+.mu{color:var(--mu);font-size:13px}
+.bd{max-height:0;overflow:hidden;transition:max-height .25s}.bd.open{max-height:260px;overflow-y:auto;margin-top:8px}
+.bd div{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--bd)}
+.bd .m{color:var(--rd)}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:600;cursor:pointer;background:var(--ac);color:#fff}
+.btn.g{background:var(--acb);color:var(--ac)}
+.adm{display:none;margin-top:6px}.admin .adm{display:inline-block}
+.adm input{width:70px;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}
+.tg{float:right;font-size:13px;color:var(--ac);background:none;border:0;cursor:pointer;font-family:inherit}
+.wn{color:#d97706;font-size:12px;margin-top:2px;cursor:pointer}.admc{display:none}.admin .admc{display:block}textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}input[type=file]{font:inherit;max-width:100%}.mini{border:1px solid var(--bd);background:var(--card);color:var(--ac);border-radius:6px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}.hl input{width:70px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}.note input{padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}.note{background:#fff7e0;color:#7a5b00;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:12px;display:none}
+.admin .note{display:block}
+@media (prefers-color-scheme:dark){.note{background:#33290a;color:#f0cf70}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="w" id="app"></div>
+<div class="bar"><div class="bi">
+<div class="row"><div><div class="mu" id="mn"></div><div class="price" id="pr"></div><div class="mu" id="vl" style="font-size:12px"></div><div class="wn" id="wn" onclick="document.getElementById('bd').classList.add('open')"></div></div>
+<button class="tg" onclick="document.getElementById('bd').classList.toggle('open')">扣款明细 ▾</button></div>
+<div class="bd" id="bd"></div>
+<div class="btns"><button class="btn g" onclick="resetSel()">重置选项</button><button class="btn" onclick="copyQ()">复制报价单</button></div>
+</div></div>
+<script>
+var M=[];
+function add(s,n,st,b,step){M.push({id:s+n,s:s,n:n,st:st,b:b,step:step})}
+add(12,'mini',[64,128,256],900,100);add(12,'',[64,128,256],1200,120);add(12,'Pro',[128,256,512],1700,150);add(12,'Pro Max',[128,256,512],2000,150);
+add(13,'mini',[128,256,512],1500,150);add(13,'',[128,256,512],1900,150);add(13,'Pro',[128,256,512,1024],2700,200);add(13,'Pro Max',[128,256,512,1024],3100,200);
+add(14,'',[128,256,512],2300,180);add(14,'Plus',[128,256,512],2600,180);add(14,'Pro',[128,256,512,1024],3500,250);add(14,'Pro Max',[128,256,512,1024],4000,250);
+add(15,'',[128,256,512],3000,250);add(15,'Plus',[128,256,512],3400,250);add(15,'Pro',[128,256,512,1024],4300,300);add(15,'Pro Max',[256,512,1024],5000,300);
+add(16,'',[128,256,512],3700,250);add(16,'Plus',[128,256,512],4200,250);add(16,'Pro',[128,256,512,1024],5300,300);add(16,'Pro Max',[256,512,1024],5050,350);add(16,'e',[128,256,512],1850,450);
+add(17,'',[256,512],4050,400);add(17,'Air',[256,512,1024],3900,400);add(17,'Pro',[256,512,1024],6300,500);add(17,'Pro Max',[256,512,1024,2048],6800,500);add(17,'e',[256,512],2600,500);
+add(18,'Pro',[256,512,1024],8000,500);add(18,'Pro Max',[256,512,1024,2048],8800,500);
+/* 默认报价表（靓机价，按容量） */
+var DT={'17Pro Max':{256:6800,512:7300,1024:8300,2048:9200},'17Pro':{256:6300,512:7100,1024:7500},'17':{256:4050,512:5000},'17Air':{256:3900,512:4400,1024:5000},'17e':{256:2600,512:3600},'16Pro Max':{256:5050,512:5450,1024:5750},'16Pro':{128:3800,256:4400,512:4700,1024:5100},'16Plus':{128:3350,256:3600,512:4150},'16':{128:3100,256:3300,512:3700},'16e':{128:1850,256:2250,512:2750},'15Pro Max':{256:3750,512:4050,1024:4250},'15Pro':{128:3000,256:3200,512:3400,1024:3650},'15Plus':{128:2550,256:2800,512:3050},'15':{128:2350,256:2500,512:2750},'14Pro Max':{128:2900,256:3100,512:3250,1024:3350},'14Pro':{128:2450,256:2600,512:2800,1024:2900},'14Plus':{128:1900,256:2100,512:2250},'14':{128:1700,256:1900,512:2000},'13Pro Max':{128:2400,256:2600,512:2700,1024:2800},'13Pro':{128:2050,256:2200,512:2250,1024:2350},'13':{128:1450,256:1500,512:1600},'13mini':{128:1150,256:1350,512:1500},'12Pro Max':{128:1800,256:1900,512:1950},'12Pro':{128:1300,256:1400,512:1450},'12':{64:850,128:1000,256:1050},'12mini':{64:650,128:750,256:850}};
+M.forEach(function(m){var d=DT[m.id];if(d)m.b=d[m.st[0]]});
+/* 第3项：固定金额扣款。默认金额=基准价×参考比例（取整到10元），可按机型逐项修改 */
+var G=[
+{id:'body',t:'外观成色',r:1,i:[['b0','99新（几乎无痕）',0],['b1','95新（轻微使用痕迹）',3],['b2','9成新（明显划痕）',8],['b3','8成新（磕碰、掉漆）',15],['b4','机身弯曲或严重磕碰',30]]},
+{id:'scr',t:'屏幕情况',r:1,i:[['s0','原装屏，无划痕',0],['s1','轻微划痕',3],['s2','明显划痕',6],['s3','更换过原装屏',8],['s4','更换过非原装屏',15],['s5','屏幕碎裂/内碎/漏液',30],['s6','烧屏/偏色/绿线',20]]},
+{id:'bh',t:'电池健康度',r:2,i:[['a0','≥90%',0],['a1','85%-89%',3],['a2','80%-84%',6],['a3','＜80%',10]]},
+{id:'bm',t:'电池维修情况',r:1,i:[['a9','未更换过电池',0],['a4','更换过电池（有弹窗提示）',6],['a5','更换过非原装电池',9]]},
+{id:'rep',t:'其他维修史',r:0,i:[['r1','更换过后盖',5],['r2','更换过摄像头',6],['r3','更换过听筒/尾插等小件',3],['r4','主板维修/拆修',30],['r5','进水/受潮',40]]},
+{id:'fn',t:'功能故障',r:0,i:[['f1','Face ID 失效',15],['f2','后置摄像头故障',8],['f3','前置摄像头故障',5],['f4','扬声器/麦克风故障',5],['f5','充电口接触不良',5],['f6','信号/WiFi/蓝牙异常',12],['f7','触控失灵/鬼点',15]]},
+{id:'lk',t:'版本与锁',r:1,i:[['l0','国行/无锁',0],['l1','港版/美版/其他版本',5],['l2','有网络锁/卡贴机',20],['l3','ID锁/监管锁/MDM锁',0,1]]},
+{id:'ac',t:'配件与保修',r:0,i:[['c1','无原装盒',1],['c2','无充电线/配件',1]]}
+];
+var K='iq_ov_v2',ov={b:{},p:{},m:{},v:1,t:{},meta:null},sel,adm=false,msg='';
+try{var t=localStorage.getItem(K);if(t)ov=Object.assign(ov,JSON.parse(t))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(ov))}catch(e){}}
+function mname(m){return 'iPhone '+m.s+(m.n=='e'?'e':m.n?' '+m.n:'')}
+function base(m){return ov.b[m.id]!=null?ov.b[m.id]:m.b}
+function amt(m,it){var k=m.id+'|'+it[0];if(ov.m[k]!=null)return ov.m[k];if(ov.p[it[0]]!=null)return ov.p[it[0]];return Math.round(m.b*it[2]/1000)*10}
+function find(id){return M.find(function(m){return m.id==id})}
+function resetSel(){sel={m:'13Pro',st:0,c:{},h:100};G.forEach(function(g){if(g.r==1)sel.c[g.id]=g.i[0][0];if(g.r==0)sel.c[g.id]=[]});render()}
+function tier(h){return h>=90?'a0':h>=85?'a1':h>=80?'a2':'a3'}
+function calc(){
+var m=find(sel.m),p=pr(m,sel.st),ds=[],rej=false,src=tsrc(m,sel.st);
+G.forEach(function(g){var ids=g.r==2?[tier(sel.h)]:g.r?[sel.c[g.id]]:sel.c[g.id];
+ids.forEach(function(id){var it=g.i.find(function(x){return x[0]==id});if(!it)return;if(it[3])rej=true;var v=amt(m,it);if(v>0)ds.push([g.r==2?'电池健康度 '+sel.h+'%（'+it[1]+'）':it[1],v])})});
+var tot=ds.reduce(function(a,d){return a+d[1]},0);
+return{src:src,m:m,p:p,ds:ds,tot:tot,f:Math.max(Math.round((p-tot)/10)*10,0),rej:rej}}
+/* 第7项：报价有效期 */
+function pd(n){return n<10?'0'+n:''+n}
+function fd(d){return d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate())}
+function valid(){var n=new Date(),e=new Date(n.getTime()+(Math.max(ov.v,1)-1)*864e5);
+return{now:fd(n)+' '+pd(n.getHours())+':'+pd(n.getMinutes()),txt:ov.v<=1?'报价当天有效（至 '+fd(e)+' 24:00），次日需重新报价':'报价'+ov.v+'天内有效（至 '+fd(e)+' 24:00）'}}
+function inp(m,it){return '<div class="adm">¥<input type="number" value="'+amt(m,it)+'" onchange="ov.m[\''+m.id+'|'+it[0]+'\']=+this.value;save();render()"> <button class="mini" onclick="allm(\''+it[0]+'\',this.previousElementSibling.value)">应用到全部机型</button></div>'}
+function allm(id,v){ov.p[id]=+v;Object.keys(ov.m).forEach(function(k){if(k.split('|')[1]==id)delete ov.m[k]});save();render()}
+function render(){
+var m=find(sel.m),h='<h1>逍遥数码二手iPhone报价系统 <button class="tg" onclick="adm=!adm;render()">'+(adm?'退出管理':'管理模式')+'</button></h1><p class="sub">选择机型与成色，实时计算回收价（单位：元）</p>';
+h+='<div class="note">管理模式：扣款为固定金额，下方输入框修改的是「当前机型」；点「应用到全部机型」可统一该项金额。修改保存在本浏览器。<br>报价有效天数：<input type="number" min="1" value="'+ov.v+'" style="width:56px" onchange="ov.v=Math.max(1,+this.value||1);save();render()"> 天 <button class="mini" onclick="if(confirm(\'恢复全部默认价格？\')){ov={b:{},p:{},m:{},v:1,t:{},meta:null};save();render()}">恢复默认价格</button></div>';
+h+=upCard();h+='<div class="card"><h2>1. 选择机型</h2>';
+[12,13,14,15,16,17,18].forEach(function(s){h+='<div class="sl">iPhone '+s+' 系列</div><div class="chips">';
+M.filter(function(x){return x.s==s}).forEach(function(x){h+='<button class="chip'+(sel.m==x.id?' on':'')+'" onclick="pick(\''+x.id+'\')">'+(x.n=='e'?x.s+'e':x.n||'标准版')+'</button>'});h+='</div>'});
+h+='<div class="sl">存储容量</div><div class="chips">';
+m.st.forEach(function(g,i){h+='<button class="chip'+(sel.st==i?' on':'')+'" onclick="sel.st='+i+';render()">'+(g>=1024?g/1024+'TB':g+'GB')+'</button>'});h+='</div>';
+h+='<div class="adm">默认基准价（'+m.st[0]+'GB）：<input type="number" value="'+base(m)+'" onchange="ov.b[\''+m.id+'\']=+this.value;save();render()"> 各容量价格来自默认报价表，修改此值会整体上下平移</div>';
+if(m.s==18)h+='<div class="mu" style="margin-top:8px">⚠ iPhone 18 系列价格为占位参考，请在管理模式中按实际行情修改。</div>';
+h+='</div>';
+G.forEach(function(g,n){h+='<div class="card"><h2>'+(n+2)+'. '+g.t+(g.r==0?' <span class="mu">（可多选）</span>':'')+'</h2>';
+if(g.r==2){h+='<div class="hl">输入手机「设置-电池」里的最大容量：<input type="number" inputmode="numeric" min="0" max="100" value="'+sel.h+'" oninput="sel.h=Math.min(100,Math.max(0,+this.value||0));upd()"> %</div><div class="mu" id="bt" style="margin-top:6px"></div>';
+g.i.forEach(function(it){h+='<div class="adm" style="margin-top:6px"><span class="mu">'+it[1]+'　扣款</span> '+inp(m,it)+'</div>'})}
+else{h+='<div class="chips">';
+g.i.forEach(function(it){var on=g.r?sel.c[g.id]==it[0]:sel.c[g.id].indexOf(it[0])>-1,v=it[3]?0:amt(m,it);
+h+='<span><button class="chip'+(on?' on':'')+(it[3]?' bad':'')+'" onclick="tog(\''+g.id+'\',\''+it[0]+'\')">'+it[1]+'<small>'+(it[3]?'拒收':(v?'-¥'+v:''))+'</small></button>'+(it[3]?'':inp(m,it))+'</span>'});h+='</div>'}
+h+='</div>'});
+document.getElementById('app').className='w'+(adm?' admin':'');
+document.getElementById('app').innerHTML=h;upd()}
+function upd(){
+var q=calc(),v=valid(),bt=document.getElementById('bt'),cf=conflicts();
+if(bt){var it=G[2].i.find(function(x){return x[0]==tier(sel.h)});bt.textContent='匹配档位：'+it[1]+'，扣款 ¥'+amt(q.m,it)}
+document.getElementById('mn').textContent=mname(q.m)+' '+(q.m.st[sel.st]>=1024?q.m.st[sel.st]/1024+'TB':q.m.st[sel.st]+'GB')+'　基准价 ¥'+q.p+(q.src?'（表格参考价）':'');
+var pr=document.getElementById('pr');
+if(q.rej){pr.textContent='无法回收（ID锁/监管锁）';pr.className='price x'}else{pr.textContent='¥ '+q.f;pr.className='price'}
+document.getElementById('vl').textContent=v.txt;document.getElementById('wn').textContent=cf.length?'⚠ '+cf[0]+(cf.length>1?'（共'+cf.length+'条提示）':''):'';
+var b=cf.map(function(w){return '<div style="color:#d97706"><span>⚠ '+w+'</span></div>'}).join('')+'<div><span>基准价（无任何问题）</span><span>¥'+q.p+'</span></div>';
+q.ds.forEach(function(d){b+='<div><span>'+d[0]+'</span><span class="m">-¥'+d[1]+'</span></div>'});
+if(!q.ds.length)b+='<div><span>无扣款项</span><span>—</span></div>';
+b+='<div><span><b>合计扣款</b></span><span class="m"><b>-¥'+q.tot+'</b></span></div><div><span>报价时间</span><span>'+v.now+'</span></div><div><span>价格来源</span><span>'+(q.src?'表格 '+ov.meta.time:'系统默认价')+'</span></div>';
+document.getElementById('bd').innerHTML=b}
+function pick(id){sel.m=id;if(sel.st>=find(id).st.length)sel.st=find(id).st.length-1;render()}
+function tog(gid,id){var g=G.find(function(x){return x.id==gid});
+if(g.r)sel.c[gid]=id;else{var a=sel.c[gid],i=a.indexOf(id);i>-1?a.splice(i,1):a.push(id)}render()}
+function copyQ(){var q=calc(),v=valid(),t=mname(q.m)+' '+q.m.st[sel.st]+'GB 回收报价单\n报价时间：'+v.now+'\n基准价：¥'+q.p+(q.src?'（'+ov.meta.time+' 表格参考价）':'')+'\n';
+q.ds.forEach(function(d){t+='- '+d[0]+'：-¥'+d[1]+'\n'});
+t+='合计扣款：¥'+q.tot+'\n'+(q.rej?'结论：无法回收':'回收价：¥'+q.f)+'\n'+v.txt;
+var done=function(){alert('已复制报价单')};
+try{navigator.clipboard.writeText(t).then(done,function(){prompt('请手动复制：',t)})}catch(e){prompt('请手动复制：',t)}}
+/* 互斥/矛盾提示 */
+function conflicts(){var c=sel.c,w=[],h=sel.h,rp=c.rep||[],fn=c.fn||[];
+if(c.body=='b0'&&(c.scr=='s2'||c.scr=='s5'||c.scr=='s6'))w.push('成色选了「99新」，但屏幕有明显划痕/碎裂/烧屏，请确认成色');
+if(c.body=='b1'&&(c.scr=='s5'||c.scr=='s6'))w.push('成色选了「95新」，但屏幕碎裂或烧屏，请确认成色');
+if(c.body=='b4'&&c.scr=='s0')w.push('机身弯曲/严重磕碰，屏幕却选了「原装无划痕」，请确认');
+if((c.bm=='a4'||c.bm=='a5')&&h<80)w.push('选了更换过电池，但电池健康度只有 '+h+'%，请核对');
+if(c.scr=='s5'&&fn.indexOf('f7')>-1)w.push('「屏幕碎裂」与「触控失灵」可能重复扣款，请确认');
+if(rp.indexOf('r5')>-1&&fn.length)w.push('已选「进水/受潮」，又选了功能故障，可能重复扣款，请确认');
+return w}
+/* 上传表格识别当日参考价 */
+var CAPS=[64,128,256,512,1024,2048];
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pr(m,i){var t=ov.t&&ov.t[m.id],c=m.st[i];if(t&&t[c]!=null)return t[c];var d=DT[m.id],v=d&&d[c]!=null?d[c]:m.b+m.step*i;return ov.b[m.id]!=null?v+ov.b[m.id]-m.b:v}
+function tsrc(m,i){var t=ov.t&&ov.t[m.id];return !!(t&&t[m.st[i]]!=null)}
+function lab(c){return c>=1024?c/1024+'TB':c+'GB'}
+function capOf(x){var r=/^(\d+)\s*(tb|gb|t|g)?$/i.exec(String(x).trim());if(!r)return 0;var n=+r[1];if(/t/i.test(r[2]||''))n*=1024;return CAPS.indexOf(n)>-1?n:0}
+function num(c){var t=String(c).replace(/[¥￥,，元\s]/g,'');return /^\d+(\.\d+)?$/.test(t)?+t:NaN}
+function modelOf(cells){for(var i=0;i<cells.length;i++){if(!/[^\d\s.,¥￥]/.test(cells[i]))continue;
+var s=String(cells[i]).toLowerCase().replace(/\s+/g,'').replace(/苹果|apple/g,''),r=/(?:^|[^\d])(1[2-8])(?!\d)(mini|plus|air|promax|pro|e(?![a-z]))?/.exec(s);
+if(r)return r[1]+{'':'',mini:'mini',plus:'Plus',air:'Air',pro:'Pro',promax:'Pro Max',e:'e'}[r[2]||'']}return null}
+function parseRows(rows){var out={},n=0,bad=[],hdr=null;
+rows.forEach(function(r,ri){var cells=r.map(function(c){return c==null?'':String(c).trim()});
+if(!cells.some(function(c){return c}))return;
+var id=modelOf(cells),m=id&&find(id),hc=[];
+cells.forEach(function(c,i){var k=capOf(c);if(k)hc.push({col:i,cap:k})});
+if(!id){if(hc.length>=2)hdr=hc;return}
+var tag='第'+(ri+1)+'行：';
+if(!m){bad.push(tag+'机型不在系统内（'+cells.join(' ').slice(0,24)+'）');return}
+function put(c,p){if(m.st.indexOf(c)<0){bad.push(tag+mname(m)+' 没有 '+lab(c)+' 版本');return}out[m.id]=out[m.id]||{};out[m.id][c]=Math.round(p);n++}
+var txt=cells.join(' ').toLowerCase(),cap=0,re=/(\d+)\s*(tb|gb|t|g)(?![a-z])/g,x;
+while((x=re.exec(txt))){var k=capOf(x[1]+x[2]);if(k){cap=k;break}}
+if(cap){var ps=cells.map(num).filter(function(v){return v>=300});if(ps.length)put(cap,ps[ps.length-1]);else bad.push(tag+mname(m)+' '+lab(cap)+' 未找到价格')}
+else if(hdr){hdr.forEach(function(h){var v=num(cells[h.col]);if(v>=300)put(h.cap,v)})}
+else{var nums=cells.map(num).filter(function(v){return !isNaN(v)}),cc=nums.filter(function(v){return CAPS.indexOf(v)>-1}),pp=nums.filter(function(v){return v>=300&&CAPS.indexOf(v)<0});
+if(pp.length)put(cc.length?cc[0]:m.st[0],pp[pp.length-1])}
+});return{out:out,n:n,bad:bad}}
+function textRows(t){return t.split(/\r?\n/).map(function(l){l=l.replace(/，/g,',');
+if(l.indexOf('\t')>-1)return l.split('\t');if(l.indexOf(',')>-1)return l.split(',');
+var tk=l.trim().split(/\s+/),ps=[];while(tk.length>1){var v=tk[tk.length-1].replace(/[¥￥元]/g,'');if(/^\d+(\.\d+)?$/.test(v)&&+v>=300){ps.unshift(v);tk.pop()}else break}
+return [tk.join(' ')].concat(ps)})}
+function badHtml(b){return b.length?'<div class="mu" style="margin-top:6px">未识别 '+b.length+' 行（最多显示8条）：<br>'+b.slice(0,8).map(esc).join('<br>')+'</div>':''}
+function applyRows(rows,name){var r=parseRows(rows);
+if(!r.n){msg='<b>没有识别到价格。</b>每行需要包含机型（如 iPhone 15 Pro Max）、容量和价格。'+badHtml(r.bad);render();return}
+ov.t=r.out;ov.meta={name:name,time:valid().now};
+var miss=M.filter(function(m){return !r.out[m.id]}).map(mname);
+msg='<b style="color:var(--gn)">已识别 '+r.n+' 条价格，覆盖 '+Object.keys(r.out).length+' 个机型。</b>'+(miss.length?'<div class="mu" style="margin-top:6px">表格未提供、仍用默认价的机型：'+esc(miss.slice(0,10).join('、'))+(miss.length>10?' 等'+miss.length+'个':'')+'</div>':'')+badHtml(r.bad);
+save();render()}
+function fileUp(el){var f=el.files&&el.files[0];if(!f)return;var rd=new FileReader(),isT=/\.(csv|txt)$/i.test(f.name);
+rd.onload=function(){try{
+if(isT){var t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(rd.result)}catch(e){t=new TextDecoder('gbk').decode(rd.result)}applyRows(textRows(t),f.name)}
+else{if(typeof XLSX==='undefined'){msg='表格组件未能加载，请改用「粘贴表格」方式。';render();return}
+var wb=XLSX.read(rd.result,{type:'array'}),rows=[];wb.SheetNames.forEach(function(n){rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}))});applyRows(rows,f.name)}
+}catch(e){msg='读取失败：'+esc(e.message||e);render()}};
+rd.onerror=function(){msg='文件读取失败，请改用「粘贴表格」方式。';render()};rd.readAsArrayBuffer(f);el.value=''}
+function pasteUp(){var t=document.getElementById('pt').value;if(!t.trim()){msg='请先粘贴表格内容';render();return}applyRows(textRows(t),'粘贴内容')}
+function upCard(){var st=ov.meta?'当前使用：<b>'+esc(ov.meta.name)+'</b>（'+ov.meta.time+'，'+Object.keys(ov.t).length+' 个机型）':'当前未使用表格价格，使用系统默认价';
+return '<div class="card admc"><h2>当日参考价（上传表格）</h2><div class="mu">'+st+'</div>'+
+'<div class="sl">方式一：上传 Excel / CSV 文件</div><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="fileUp(this)">'+
+'<div class="sl">方式二：从 Excel 复制后粘贴到这里</div><textarea id="pt" rows="4" placeholder="iPhone 15 Pro Max&#9;256G&#9;5200"></textarea>'+
+'<div class="btns"><button class="btn" onclick="pasteUp()">识别并应用</button>'+(ov.meta?'<button class="btn g" onclick="ov.t={};ov.meta=null;msg=\'\';save();render()">清除表格价格</button>':'')+'</div>'+
+(msg?'<div style="margin-top:10px;font-size:13px">'+msg+'</div>':'')+
+'<div class="mu" style="margin-top:10px;font-size:12px">支持两种格式：①每行一条「机型 容量 价格」；②第一行是容量（128G、256G…），每行一个机型的横向表。每次上传会覆盖上一次的参考价，表格里没有的机型仍用默认价。</div></div>'}
+resetSel();
+</script>
+</body>
+</html>
